@@ -12,7 +12,10 @@
   <aside class="sidebar">
     <a class="brand brand-dark" href="dashboard.html"><span class="brand-mark">EW</span><span>CampusCare</span></a>
     <div class="side-label">WORKSPACE</div>
-    <nav><a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a><a class="nav-link" href="#workArea"><span class="nav-icon">▤</span><span id="navWorkLabel">My complaints</span></a></nav>
+    <nav><a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a><a class="nav-link" href="#workArea"><span class="nav-icon">▤</span><span id="navWorkLabel">My complaints</span></a><a class="nav-link hidden" id="staffNavLink" href="#staffManagementSection">
+    <span class="nav-icon">♙</span>
+    Staff Management
+</a></nav>
     <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">✦</div><strong>Need help?</strong><p>Submit a facility issue and track its progress here.</p></div><button id="logoutBtn" class="logout-btn">↪ <span>Sign out</span></button></div>
   </aside>
 
@@ -21,6 +24,80 @@
     <section class="page-content" id="overview">
       <div class="welcome-banner"><div><span class="eyebrow">CAMPUS FACILITY SUPPORT</span><h2 id="bannerTitle">Welcome back</h2><p id="bannerText">A smoother campus experience starts with a quick report.</p></div><div class="banner-art">✳</div></div>
       <div class="stats-grid" id="statsGrid"></div>
+      <section id="staffManagementSection" class="content-card hidden">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">TEAM MANAGEMENT</span>
+            <h2>Staff Management</h2>
+            <p>Create and manage maintenance staff accounts.</p>
+        </div>
+    </div>
+
+    <form id="createStaffForm" class="request-form">
+
+        <label>
+            Full name
+            <input
+                type="text"
+                id="staffName"
+                placeholder="Enter staff name"
+                required
+            >
+        </label>
+
+        <div class="form-grid">
+
+            <label>
+                Email address
+                <input
+                    type="email"
+                    id="staffEmail"
+                    placeholder="staff@ewu.edu"
+                    required
+                >
+            </label>
+
+            <label>
+                Phone number
+                <input
+                    type="tel"
+                    id="staffPhone"
+                    placeholder="01XXXXXXXXX"
+                >
+            </label>
+
+        </div>
+
+        <label>
+            Temporary password
+            <input
+                type="password"
+                id="staffPassword"
+                minlength="8"
+                placeholder="At least 8 characters"
+                required
+            >
+        </label>
+
+        <button class="btn btn-primary" type="submit">
+            Create Staff Account →
+        </button>
+
+    </form>
+
+    <div class="section-heading" style="margin-top:30px">
+        <div>
+            <h2>Maintenance Team</h2>
+            <p>Registered maintenance staff members.</p>
+        </div>
+    </div>
+
+    <div id="staffListContainer" class="records-container">
+        <div class="loading-state">Loading staff...</div>
+    </div>
+
+</section>
       <section id="studentFormSection" class="content-card hidden">
         <div class="section-heading"><div><span class="eyebrow">NEW REQUEST</span><h2>Report a facility issue</h2><p>Share the details and our team will look into it.</p></div><span class="section-symbol">＋</span></div>
         <form id="complaintForm" class="request-form">
@@ -33,6 +110,19 @@
       <section id="workArea" class="content-card">
         <div class="section-heading"><div><span class="eyebrow" id="workEyebrow">YOUR ACTIVITY</span><h2 id="workTitle">My complaints</h2><p id="workDescription">Review the reports you have submitted.</p></div><button class="btn btn-outline btn-small" id="refreshBtn" type="button">↻ Refresh</button></div>
         <div id="recordsContainer" class="records-container"><div class="loading-state">Loading your workspace...</div></div>
+      </section>
+      <section id="feedbackSection" class="content-card hidden">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">YOUR FEEDBACK</span>
+            <h2>My feedback</h2>
+            <p>Review and manage the feedback you have submitted.</p>
+          </div>
+        </div>
+
+        <div id="feedbackContainer" class="records-container">
+          <div class="loading-state">Loading feedback...</div>
+        </div>
       </section>
     </section>
   </main>

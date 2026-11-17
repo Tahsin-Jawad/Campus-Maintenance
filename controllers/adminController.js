@@ -268,3 +268,176 @@ exports.assignComplaint = async (req, res) => {
         });
     }
 };
+// CREATE MAINTENANCE STAFF (ADMIN ONLY)
+exports.createMaintenanceStaff = async (req, res) => {
+    try {
+        const bcrypt = require("bcryptjs");
+
+        const { name, email, password, phone } = req.body;
+
+        if (!name?.trim() || !email?.trim() || !password) {
+            return res.status(400).json({
+                message: "Name, email and password are required."
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                message: "Password must be at least 8 characters."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const [existing] = await db.promise().query(
+            "SELECT user_id FROM users WHERE email = ?",
+            [normalizedEmail]
+        );
+
+        if (existing.length > 0) {
+            return res.status(409).json({
+                message: "This email is already registered."
+            });
+        }
+
+        const [roles] = await db.promise().query(
+            "SELECT role_id FROM roles WHERE role_name = ?",
+            ["Maintenance Staff"]
+        );
+
+        if (roles.length === 0) {
+            return res.status(500).json({
+                message: "Maintenance Staff role is missing."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const [result] = await db.promise().query(
+            `INSERT INTO users
+             (name, email, password, phone, role_id)
+             VALUES (?, ?, ?, ?, ?)`,
+            [
+                name.trim(),
+                normalizedEmail,
+                hashedPassword,
+                phone?.trim() || null,
+                roles[0].role_id
+            ]
+        );
+
+        res.status(201).json({
+            message: "Maintenance Staff account created successfully!",
+            staff: {
+                user_id: result.insertId,
+                name: name.trim(),
+                email: normalizedEmail,
+                phone: phone?.trim() || null
+            }
+        });
+
+    } catch (error) {
+        console.error("Create staff error:", error);
+
+        res.status(500).json({
+            message: "Error creating maintenance staff account."
+        });
+    }
+};
+// DELETE MAINTENANCE STAFF (ADMIN ONLY)
+exports.deleteMaintenanceStaff = async (req, res) => {
+    const connection = db.promise();
+    let transactionStarted = false;
+
+    try {
+        const staffId = Number(req.params.id);
+
+        if (!Number.isInteger(staffId) || staffId <= 0) {
+            return res.status(400).json({
+                message: "Invalid staff ID."
+            });
+        }
+
+        await connection.beginTransaction();
+        transactionStarted = true;
+
+        const [staff] = await connection.query(
+            `SELECT u.user_id
+             FROM users u
+             JOIN roles r ON u.role_id = r.role_id
+             WHERE u.user_id = ?
+             AND r.role_name = 'Maintenance Staff'
+             FOR UPDATE`,
+            [staffId]
+        );
+
+        if (staff.length === 0) {
+            await connection.rollback();
+            transactionStarted = false;
+
+            return res.status(404).json({
+                message: "Maintenance staff not found."
+            });
+        }
+
+        const checks = [
+            {
+                query: "SELECT 1 FROM staff_assignments WHERE staff_id = ? LIMIT 1",
+                message: "This staff member has complaint assignments."
+            },
+            {
+                query: "SELECT 1 FROM complaint_history WHERE updated_by = ? LIMIT 1",
+                message: "This staff member has complaint history records."
+            },
+            {
+                query: "SELECT 1 FROM complaints WHERE user_id = ? LIMIT 1",
+                message: "This staff member has submitted complaints."
+            }
+        ];
+
+        for (const check of checks) {
+            const [rows] = await connection.query(
+                check.query,
+                [staffId]
+            );
+
+            if (rows.length > 0) {
+                await connection.rollback();
+                transactionStarted = false;
+
+                return res.status(409).json({
+                    message: check.message
+                });
+            }
+        }
+
+        await connection.query(
+            "DELETE FROM users WHERE user_id = ?",
+            [staffId]
+        );
+
+        await connection.commit();
+        transactionStarted = false;
+
+        return res.status(200).json({
+            message: "Maintenance staff deleted successfully."
+        });
+
+    } catch (error) {
+        if (transactionStarted) {
+            await connection.rollback();
+        }
+
+        console.error("Delete Maintenance Staff Error:", error);
+
+        if (error.code === "ER_ROW_IS_REFERENCED_2") {
+            return res.status(409).json({
+                message: "Cannot delete this staff member because related records exist."
+            });
+        }
+
+        return res.status(500).json({
+            message: "Failed to delete maintenance staff."
+        });
+    }
+};
