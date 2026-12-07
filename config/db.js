@@ -1,23 +1,20 @@
 const mysql = require("mysql2");
 
 const db = mysql.createConnection({
-    host: process.env.TIDB_HOST,
-    port: Number(process.env.TIDB_PORT),
-    user: process.env.TIDB_USER,
-    password: process.env.TIDB_PASSWORD,
-    database: process.env.TIDB_DATABASE,
-    ssl: {
-        minVersion: "TLSv1.2"
-    }
+    host: "localhost",
+    port: 3306,
+    user: "root",
+    password: "",
+    database: "ewu_campus_maintenance"
 });
 
 db.connect((err) => {
     if (err) {
-        console.log("TiDB connection failed:", err.message);
+        console.log("Local MySQL connection failed:", err.message);
         return;
     }
 
-    console.log("TiDB Cloud Connected Successfully!");
+    console.log("Local XAMPP MySQL Connected Successfully!");
 });
 
 module.exports = db;

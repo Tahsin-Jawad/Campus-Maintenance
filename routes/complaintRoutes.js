@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -8,19 +7,30 @@ const {
     createComplaint,
     getMyComplaints,
     getComplaintById,
-    getComplaintHistory
+    getComplaintHistory,
+    updateMyComplaint,
+    deleteMyComplaint
 } = require("../controllers/complaintController");
 
-// Submit Complaint
-router.post("/", verifyToken, createComplaint);
+// All complaint routes require login
+router.use(verifyToken);
 
-// View All My Complaints
-router.get("/my", verifyToken, getMyComplaints);
+// Submit complaint
+router.post("/", createComplaint);
 
-// View Complaint History
-router.get("/:id/history", verifyToken, getComplaintHistory);
+// View my complaints
+router.get("/my", getMyComplaints);
 
-// View Single Complaint
-router.get("/:id", verifyToken, getComplaintById);
+// View complaint history
+router.get("/:id/history", getComplaintHistory);
+
+// Update my pending complaint
+router.patch("/:id", updateMyComplaint);
+
+// Delete my pending complaint
+router.delete("/:id", deleteMyComplaint);
+
+// View single complaint
+router.get("/:id", getComplaintById);
 
 module.exports = router;
